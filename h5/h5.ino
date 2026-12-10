@@ -3748,6 +3748,8 @@ int numpadIndex = 0;
 bool isOn = false;
 bool nextIsOn; // isOn value that should be applied asap
 bool nextIsOnFlag; // whether nextIsOn requires attention
+bool isWaitingForEnter = false; // Waiting for Enter key press before next move
+bool isOperatorContinue = false; // Operator pressed Enter to allow the next move
 unsigned long resetMillis = 0;
 int emergencyStop = 0;
 
@@ -6429,6 +6431,9 @@ String buildDisplayMessage(int rpm, long numpadResult, bool spindleStopped, int 
       result = "Set pitch";
     } else if (isOn && numpadResult == 0) {
       result = "Pass " + String(opIndex) + " of " + String(max(opIndex, long(turnPasses * starts)));
+      if (isWaitingForEnter) {
+        result += ". Continue?";
+      }
     }
   } else if (mode == MODE_CONE) {
     if (numpadResult != 0 && setupIndex == 1) result = "Use ratio " + String(numpadToConeRatio(), 5) + "?";
@@ -8345,7 +8350,11 @@ void buttonOnOffPress(bool on) {
     if (mode == MODE_THREAD && setupIndex == 3) setConeRatio(0);
     // Move to the next setup step.
     setupIndex++;
-  } else if (isOn && on && (mode == MODE_TURN || mode == MODE_FACE || mode == MODE_THREAD)) {
+  } else if (isOn && on && (mode == MODE_TURN || mode == MODE_FACE || mode == MODE_THREAD) && isWaitingForEnter && !isOperatorContinue) {
+    // Allow next op step with a disabled axis.
+    isOperatorContinue = true;
+    isWaitingForEnter = false;
+  } else if (isOn && on && (mode == MODE_TURN || mode == MODE_FACE || mode == MODE_THREAD) && !isWaitingForEnter) {
     // Move to the next pass.
     opIndexAdvanceFlag = true;
   } else if (!on && (z.movingManually || x.movingManually || y.movingManually)) {
@@ -9212,6 +9221,7 @@ void modeTurn(Axis* main, Axis* aux) {
   // opIndex 0 is only executed once, do setup calculations here.
   auxSafeDistance = (auxForward ? -1 : 1) * SAFE_DISTANCE_DU * aux->motorSteps / aux->screwPitch;
   if (opIndex == 0) {
+    isWaitingForEnter = isOperatorContinue = false;
     startOffset = starts == 1 ? 0 : round(ENCODER_STEPS_FLOAT / starts);
 
     // Move to right-bottom limit.
@@ -9281,14 +9291,22 @@ void modeTurn(Axis* main, Axis* aux) {
     }
     // Returning to start of main.
     if (opSubIndex == 4) {
-      main->speedMax = main->speedManualMove;
-      // Overstep by 1 so that "main" backlash is taken out before "opSubIndex == 2".
-      long mainPos = mainStartStop + (opDuprSign > 0 ? -1 : 1);
-      stepToFinal(main, mainPos);
-      if (main->pos == mainPos) {
-        stepToFinal(main, mainStartStop);
-        opSubIndex = 0;
-        opIndex++;
+      // If aux axis is disabled, wait for operator Enter key to continue.
+      if ((!aux->active || aux->disabled) && !isOperatorContinue) {
+        isWaitingForEnter = true;
+      }
+
+      if (!isWaitingForEnter) {
+        main->speedMax = main->speedManualMove;
+        // Overstep by 1 so that "main" backlash is taken out before "opSubIndex == 2".
+        long mainPos = mainStartStop + (opDuprSign > 0 ? -1 : 1);
+        stepToFinal(main, mainPos);
+        if (main->pos == mainPos) {
+          stepToFinal(main, mainStartStop);
+          opSubIndex = 0;
+          opIndex++;
+          isWaitingForEnter = isOperatorContinue = false;
+        }
       }
     }
   } else {
