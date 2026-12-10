@@ -530,7 +530,7 @@ struct CircleBuffer {
 #include <WebSocketsServer.h> // install via Libraries as "WebSockets"
 #include <driver/pulse_cnt.h>
 #include <Preferences.h>
-#include <PS2KeyAdvanced.h> // install via Libraries as "PS2KeyAdvanced"
+#include "src/PS2KeyAdvanced/PS2KeyAdvanced.h" // bundled copy, patched so lock keys do not hang the ESP32 (see src/PS2KeyAdvanced/NANOELS_PATCH.md)
 #include <soc/soc.h>
 
 const long NEXTION_NORMAL_BAUD = 115200;

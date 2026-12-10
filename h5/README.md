@@ -546,7 +546,7 @@ Use this path only when you need to change the firmware source or rebuild the `.
 - Add `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json` in [Preferences as "Additional board manager URLs"](https://github.com/kachurovskiy/nanoels/assets/517919/dcc023e6-20fc-4284-ba56-d466dbe4ce53)
 - Install `esp32` [via Board Manager](https://github.com/kachurovskiy/nanoels/assets/517919/094d00ff-1e51-4f26-bb81-aa4ad42bde2a)
   - If you get a `DEADLINE_EXCEEDED` error while installing `esp32`, [see this post for a workaround](https://forum.arduino.cc/t/ide-2-3-7-now-gives-error-4-deadline-exceeded/1422321/2)
-- Install `PS2KeyAdvanced` and `WebSockets` via Arduino IDE Library Manager
+- Install `WebSockets` via Arduino IDE Library Manager (`PS2KeyAdvanced` is bundled in `h5/src` with a patch, see `h5/src/PS2KeyAdvanced/NANOELS_PATCH.md`)
 - Download [this repository](https://github.com/kachurovskiy/nanoels/archive/refs/heads/main.zip), unzip, go to `h5` directory and open `h5.ino` file in the Arduino IDE
 - Check the top constants only if you need to change firmware defaults. Encoder, Z/X/Y axis, handwheel, manual stepping, and joystick parameters can usually be changed later in the Web UI `Machine Config`; PS/2 keyboard mapping can be changed in the Web UI `Keyboard` section.
 - Select "ESP32S3 Dev Module" as device at the top, pick the COM port that appears when you connect the device with a USB cable
